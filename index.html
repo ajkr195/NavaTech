@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NavaTech — Modern Analytics & Management Dashboard</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Latest Bootstrap 5.3 CSS CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/css/bootstrap.min.css" integrity="sha512-ZuV2yPmu5OcwTgfUHURSM2QYEMPA9UIPpMr/U9gJEdRB+1VcCJaUc/GJrO9WwZVNR3JB7mgzkRtRwor+BcaPAA==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <!-- Latest Bootstrap Icons CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <style>
+        /* ==========================================================================
+           Custom Design Tokens & Theme Variables
+           ========================================================================== */
+        :root {
+            --sidebar-width: 270px;
+            --navbar-height: 64px;
+            --sub-navbar-height: 50px;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --transition-speed: 0.25s;
+            --primary-accent: #4f46e5;
+            --primary-accent-hover: #4338ca;
+            --sidebar-bg: #ffffff;
+            --sidebar-border: rgba(0, 0, 0, 0.08);
+            --body-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --card-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
+            --hover-bg: rgba(79, 70, 229, 0.06);
+            --active-bg: rgba(79, 70, 229, 0.12);
+        }
+
+        [data-bs-theme="dark"] {
+            --sidebar-bg: #111827;
+            --sidebar-border: rgba(255, 255, 255, 0.08);
+            --body-bg: #0b0f19;
+            --card-bg: #161e2e;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --hover-bg: rgba(99, 102, 241, 0.12);
+            --active-bg: rgba(99, 102, 241, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--body-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            transition: background-color var(--transition-speed) ease, color var(--transition-speed) ease;
+        }
+
+        /* ==========================================================================
+           Top Navbar & Mobile Sub-Navbar Styling
+           ========================================================================== */
+        .top-navbar {
+            height: var(--navbar-height);
+            background-color: var(--sidebar-bg);
+            border-bottom: 1px solid var(--sidebar-border);
+            z-index: 1030;
+            transition: background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
+        }
+
+        .mobile-sub-navbar {
+            position: fixed;
+            top: var(--navbar-height);
+            left: 0;
+            right: 0;
+            height: var(--sub-navbar-height);
+            background-color: var(--sidebar-bg);
+            border-bottom: 1px solid var(--sidebar-border);
+            z-index: 1025;
+            transition: background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
+        }
+
+        .brand-logo {
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--primary-accent);
+        }
+
+        [data-bs-theme="dark"] .brand-logo {
+            color: #818cf8;
+        }
+
+        .navbar-context-btn {
+            font-size: 0.82rem;
+            font-weight: 500;
+            border-radius: 9999px;
+            padding: 0.36rem 0.75rem;
+            white-space: nowrap;
+        }
+
+        /* ==========================================================================
+           Sidebar & Multi-level Accordion Navigation
+           ========================================================================== */
+        .sidebar-wrapper {
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--sidebar-border);
+            position: fixed;
+            top: var(--navbar-height);
+            bottom: 0;
+            left: 0;
+            z-index: 1020;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: transform var(--transition-speed) ease, background-color var(--transition-speed) ease;
+        }
+
+        .sidebar-scroll-area {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        /* Custom subtle scrollbar for sidebar */
+        .sidebar-scroll-area::-webkit-scrollbar {
+            width: 5px;
+        }
+        .sidebar-scroll-area::-webkit-scrollbar-thumb {
+            background-color: rgba(156, 163, 175, 0.3);
+            border-radius: 9999px;
+        }
+
+        /* Pinned Sidebar Bottom Section (Progress Bars + Sign Out) */
+        .sidebar-footer {
+            flex-shrink: 0;
+            background-color: var(--sidebar-bg);
+            border-top: 1px solid var(--sidebar-border);
+            padding: 0.85rem 0.9rem;
+            transition: background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
+        }
+
+        .sidebar-quota-item + .sidebar-quota-item {
+            margin-top: 0.65rem;
+        }
+
+        .sidebar-signout-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            margin-top: 0.75rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            border-radius: 0.6rem;
+        }
+
+        /* Main Layout Wrapper offset on Desktop */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--navbar-height);
+            flex: 1 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            transition: margin-left var(--transition-speed) ease;
+        }
+
+        @media (max-width: 767.98px) {
+            .main-wrapper {
+                margin-top: calc(var(--navbar-height) + var(--sub-navbar-height));
+            }
+        }
+
+        @media (max-width: 991.98px) {
+            .sidebar-wrapper {
+                transform: translateX(-100%);
+                top: 0;
+                z-index: 1045;
+            }
+            .sidebar-wrapper.show {
+                transform: translateX(0);
+            }
+            .main-wrapper {
+                margin-left: 0;
+            }
+            .sidebar-backdrop {
+                position: fixed;
+                inset: 0;
+                background-color: rgba(0, 0, 0, 0.5);
+                z-index: 1040;
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity var(--transition-speed) ease;
+            }
+            .sidebar-backdrop.show {
+                opacity: 1;
+                visibility: visible;
+            }
+        }
+
+        /* Accordion Menu Styling */
+        .nav-section-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #6b7280;
+            padding: 1rem 1.25rem 0.4rem;
+        }
+
+        .sidebar-parent {
+            margin: 0.2rem 0.75rem;
+            border-radius: 0.65rem;
+            overflow: hidden;
+        }
+
+        .sidebar-parent-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.65rem 0.9rem;
+            border: none;
+            background: transparent;
+            color: inherit;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-radius: 0.65rem;
+            transition: all 0.2s ease;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .sidebar-parent-btn:hover {
+            background-color: var(--hover-bg);
+            color: var(--primary-accent);
+        }
+
+        [data-bs-theme="dark"] .sidebar-parent-btn:hover {
+            color: #818cf8;
+        }
+
+        .sidebar-parent.has-active-child > .sidebar-parent-btn {
+            background-color: var(--active-bg);
+            color: var(--primary-accent);
+            font-weight: 600;
+        }
+
+        [data-bs-theme="dark"] .sidebar-parent.has-active-child > .sidebar-parent-btn {
+            color: #a5b4fc;
+        }
+
+        .chevron-icon {
+            font-size: 0.75rem;
+            transition: transform 0.25s ease;
+        }
+
+        .sidebar-parent.expanded > .sidebar-parent-btn .chevron-icon,
+        .sidebar-subparent.expanded > .sidebar-subparent-btn .chevron-icon {
+            transform: rotate(90deg);
+        }
+
+        /* Smooth Accordion Collapse Container */
+        .submenu-collapse {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-parent.expanded > .submenu-collapse,
+        .sidebar-subparent.expanded > .submenu-collapse {
+            grid-template-rows: 1fr;
+        }
+
+        .submenu-inner {
+            overflow: hidden;
+        }
+
+        .submenu-list {
+            list-style: none;
+            padding: 0.25rem 0 0.35rem 1.1rem;
+            margin: 0;
+            border-left: 1px dashed rgba(156, 163, 175, 0.35);
+            margin-left: 1.35rem;
+        }
+
+        .sub-submenu-list {
+            list-style: none;
+            padding: 0.2rem 0 0.2rem 0.9rem;
+            margin: 0;
+            border-left: 1px dashed rgba(156, 163, 175, 0.35);
+            margin-left: 0.85rem;
+        }
+
+        .sidebar-child-link {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.45rem 0.75rem;
+            margin: 0.12rem 0;
+            font-size: 0.84rem;
+            color: #64748b;
+            text-decoration: none;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        [data-bs-theme="dark"] .sidebar-child-link {
+            color: #94a3b8;
+        }
+
+        .sidebar-child-link:hover {
+            background-color: var(--hover-bg);
+            color: var(--primary-accent);
+        }
+
+        [data-bs-theme="dark"] .sidebar-child-link:hover {
+            color: #818cf8;
+        }
+
+        .sidebar-child-link.active {
+            background-color: var(--primary-accent);
+            color: #ffffff !important;
+            font-weight: 500;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+        }
+
+        .sidebar-subparent-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.45rem 0.75rem;
+            margin: 0.12rem 0;
+            border: none;
+            background: transparent;
+            font-size: 0.84rem;
+            color: #64748b;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        [data-bs-theme="dark"] .sidebar-subparent-btn {
+            color: #94a3b8;
+        }
+
+        .sidebar-subparent-btn:hover {
+            background-color: var(--hover-bg);
+            color: var(--primary-accent);
+        }
+
+        /* ==========================================================================
+           Cards, Circular SVG Progress & Linear Progress Bars
+           ========================================================================== */
+        .dashboard-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--sidebar-border);
+            border-radius: 1rem;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color var(--transition-speed) ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .circular-progress-wrap {
+            position: relative;
+            width: 64px;
+            height: 64px;
+            flex-shrink: 0;
+        }
+
+        .circular-progress-svg {
+            transform: rotate(-90deg);
+            width: 64px;
+            height: 64px;
+        }
+
+        .circular-bg {
+            fill: none;
+            stroke: rgba(156, 163, 175, 0.2);
+            stroke-width: 6;
+        }
+
+        .circular-bar {
+            fill: none;
+            stroke-width: 6;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .circular-label {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .linear-progress-track {
+            height: 7px;
+            border-radius: 9999px;
+            background-color: rgba(156, 163, 175, 0.2);
+            overflow: hidden;
+        }
+
+        .sidebar-footer .linear-progress-track {
+            height: 5px;
+        }
+
+        .linear-progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 9999px;
+            transition: width 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* ==========================================================================
+           Chart Containers & Interactive Controls
+           ========================================================================== */
+        .chart-canvas-container {
+            position: relative;
+            height: 310px;
+            width: 100%;
+        }
+
+        .chart-type-pills {
+            flex-wrap: nowrap;
+        }
+
+        .chart-type-pills .btn {
+            font-size: 0.74rem;
+            padding: 0.26rem 0.55rem;
+            border-radius: 0.45rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* ==========================================================================
+           Responsive Table & Sorting Headers
+           ========================================================================== */
+        .sortable-th {
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+            transition: background-color 0.15s ease;
+        }
+
+        .sortable-th:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .sort-icon {
+            font-size: 0.75rem;
+            opacity: 0.45;
+            margin-left: 0.3rem;
+        }
+
+        .sortable-th.sort-asc .sort-icon,
+        .sortable-th.sort-desc .sort-icon {
+            opacity: 1;
+            color: var(--primary-accent);
+        }
+
+        /* ==========================================================================
+           Sticky Footer
+           ========================================================================== */
+        .sticky-footer {
+            margin-top: auto;
+            background-color: var(--sidebar-bg);
+            border-top: 1px solid var(--sidebar-border);
+            padding: 0.9rem 1.5rem;
+            font-size: 0.84rem;
+            transition: background-color var(--transition-speed) ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- ==========================================================================
+         Top Navbar
+         ========================================================================== -->
+    <header class="top-navbar fixed-top px-3 px-lg-4 d-flex align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2 gap-sm-3 flex-shrink-0">
+            <!-- Mobile Sidebar Toggle Button -->
+            <button class="btn btn-outline-secondary d-lg-none border-0 p-2 rounded-3" id="mobileSidebarToggle" aria-label="Toggle navigation">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+            <!-- Brand -->
+            <a href="#" class="text-decoration-none d-flex align-items-center gap-2">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-3 text-white" style="width: 36px; height: 36px; background: linear-gradient(135deg, #4f46e5, #7c3aed);">
+                    <i class="bi bi-hexagon-fill fs-5"></i>
+                </span>
+                <span class="fs-5 brand-logo">NavaTech<span class="fw-normal text-body">.</span></span>
+            </a>
+        </div>
+
+        <!-- Desktop Workspace Dropdown + Global Search Bar -->
+        <div class="d-none d-md-flex align-items-center gap-2 flex-grow-1 mx-2 mx-lg-4" style="max-width: 580px;">
+            <div class="dropdown flex-shrink-0">
+                <button class="btn btn-outline-secondary dropdown-toggle navbar-context-btn d-inline-flex align-items-center gap-1" type="button" id="navbarWorkspaceDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-building text-primary"></i>
+                    <span class="navbar-workspace-label">Global HQ</span>
+                </button>
+                <ul class="dropdown-menu shadow-lg border-0 rounded-4 p-2" aria-labelledby="navbarWorkspaceDropdown">
+                    <li class="px-3 py-1 fw-semibold text-muted small">Switch Workspace</li>
+                    <li><a class="dropdown-item rounded-3 small py-2 navbar-workspace-option active" href="#" data-workspace="Global HQ"><i class="bi bi-globe me-2 text-primary"></i>Global HQ</a></li>
+                    <li><a class="dropdown-item rounded-3 small py-2 navbar-workspace-option" href="#" data-workspace="North America"><i class="bi bi-geo-alt me-2 text-success"></i>North America</a></li>
+                    <li><a class="dropdown-item rounded-3 small py-2 navbar-workspace-option" href="#" data-workspace="EMEA Hub"><i class="bi bi-geo-alt me-2 text-info"></i>EMEA Hub</a></li>
+                    <li><a class="dropdown-item rounded-3 small py-2 navbar-workspace-option" href="#" data-workspace="APAC Operations"><i class="bi bi-geo-alt me-2 text-warning"></i>APAC Operations</a></li>
+                </ul>
+            </div>
+
+            <div class="input-group input-group-sm flex-grow-1">
+                <span class="input-group-text bg-transparent border-end-0 rounded-start-pill ps-3 text-muted">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" class="form-control border-start-0 rounded-end-pill py-2 top-quick-search" id="topQuickSearch" placeholder="Quick search metrics, orders, reports...">
+            </div>
+        </div>
+
+        <!-- Right Navbar Actions -->
+        <div class="d-flex align-items-center gap-2 gap-sm-3 flex-shrink-0">
+            <!-- Active Route Indicator Badge -->
+            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis d-none d-xl-inline-flex align-items-center gap-1 px-3 py-2" id="activeRouteBadge">
+                <i class="bi bi-dot fs-5 lh-1"></i>
+                <span id="activeRouteText">Analytics / Executive Overview</span>
+            </span>
+
+            <!-- Notifications Dropdown -->
+            <div class="dropdown">
+                <button class="btn btn-link text-body position-relative p-2 rounded-circle text-decoration-none d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+                    <i class="bi bi-bell fs-5"></i>
+                    <span class="position-absolute badge rounded-pill bg-danger" style="top: 4px; right: 2px; font-size: 0.62rem; padding: 0.22em 0.45em;">3</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2" style="width: 290px;">
+                    <li class="px-3 py-2 fw-semibold border-bottom small">Recent Notifications</li>
+                    <li><a class="dropdown-item rounded-3 py-2 small" href="#"><i class="bi bi-graph-up-arrow text-success me-2"></i>Revenue target reached (+18.4%)</a></li>
+                    <li><a class="dropdown-item rounded-3 py-2 small" href="#"><i class="bi bi-server text-warning me-2"></i>Node EU-West latency spike resolved</a></li>
+                    <li><a class="dropdown-item rounded-3 py-2 small" href="#"><i class="bi bi-person-plus text-primary me-2"></i>42 new enterprise signups today</a></li>
+                </ul>
+            </div>
+
+            <!-- Light / Dark Theme Toggle Button -->
+            <button class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center p-2" id="themeToggleBtn" style="width: 40px; height: 40px;" title="Toggle Light/Dark Theme" aria-label="Toggle Light/Dark Theme">
+                <i class="bi bi-moon-stars-fill fs-6" id="themeIcon"></i>
+            </button>
+
+            <!-- User Profile Dropdown -->
+            <div class="dropdown">
+                <button class="btn p-1 d-flex align-items-center gap-2 border-0 rounded-pill" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img src="https://placehold.co/36x36/4f46e5/ffffff?text=NT" onerror="this.src='https://placehold.co/36x36/6366f1/ffffff?text=U'" alt="Admin Avatar" class="rounded-circle" width="36" height="36">
+                    <div class="d-none d-sm-block text-start lh-1">
+                        <div class="fw-semibold small">Nava Tech</div>
+                        <small class="text-muted" style="font-size: 0.72rem;">System Architect</small>
+                    </div>
+                    <i class="bi bi-chevron-down small text-muted d-none d-sm-inline"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2">
+                    <li><a class="dropdown-item rounded-3 small py-2" href="#"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                    <li><a class="dropdown-item rounded-3 small py-2" href="#"><i class="bi bi-sliders me-2"></i>Workspace Preferences</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item rounded-3 small py-2 text-danger" href="#"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================================================
+         Additional Top Sub-Navbar for Small Devices (< 768px)
+         ========================================================================== -->
+    <nav class="mobile-sub-navbar d-flex d-md-none align-items-center gap-2 px-3" aria-label="Mobile workspace and search bar">
+        <div class="dropdown flex-shrink-0">
+            <button class="btn btn-outline-secondary dropdown-toggle navbar-context-btn d-inline-flex align-items-center gap-1" type="button" id="mobileWorkspaceDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-building text-primary"></i>
+                <span class="navbar-workspace-label">Global HQ</span>
+            </button>
+            <ul class="dropdown-menu shadow-lg border-0 rounded-4 p-2" aria-labelledby="mobileWorkspaceDropdown">
+                <li class="px-3 py-1 fw-semibold text-muted small">Switch Workspace</li>
+                <li><a class="dropdown-item rounded-3 small py-2 navbar-workspace-option active" href="#" data-workspace="Global HQ"><i class="bi bi-globe me-2 text-primary"></i>Global HQ</a></li>
+                <li><a class="dropdown-item rounded-3 small py-2 navbar-workspace-option" href="#" data-workspace="North America"><i class="bi bi-geo-alt me-2 text-success"></i>North America</a></li>
+                <li><a class="dropdown-item rounded-3 small py-2 navbar-workspace-option" href="#" data-workspace="EMEA Hub"><i class="bi bi-geo-alt me-2 text-info"></i>EMEA Hub</a></li>
+                <li><a class="dropdown-item rounded-3 small py-2 navbar-workspace-option" href="#" data-workspace="APAC Operations"><i class="bi bi-geo-alt me-2 text-warning"></i>APAC Operations</a></li>
+            </ul>
+        </div>
+
+        <div class="input-group input-group-sm flex-grow-1">
+            <span class="input-group-text bg-transparent border-end-0 rounded-start-pill ps-3 text-muted">
+                <i class="bi bi-search"></i>
+            </span>
+            <input type="text" class="form-control border-start-0 rounded-end-pill top-quick-search" id="mobileTopQuickSearch" placeholder="Quick search...">
+        </div>
+    </nav>
+
+    <!-- ==========================================================================
+         Left Sidebar Navigation (Hover-Expand Parent Accordion + Pinned Footer)
+         ========================================================================== -->
+    <aside class="sidebar-wrapper" id="leftSidebar" aria-label="Sidebar Navigation">
+        <!-- Mobile Drawer Header -->
+        <div class="d-flex d-lg-none align-items-center justify-content-between px-3 py-3 border-bottom flex-shrink-0">
+            <span class="fw-bold brand-logo"><i class="bi bi-hexagon-fill me-2"></i>NavaTech</span>
+            <button class="btn btn-sm btn-outline-secondary border-0" id="closeMobileSidebar" aria-label="Close sidebar">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <!-- Scrollable Accordion Menu Area -->
+        <div class="sidebar-scroll-area pb-4">
+            <div class="nav-section-title">Core Intelligence</div>
+
+            <!-- Parent Category 1: Analytics (Default Expanded with Active Child) -->
+            <div class="sidebar-parent expanded has-active-child" data-parent-id="analytics">
+                <button class="sidebar-parent-btn" type="button">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-speedometer2 text-primary"></i>
+                        <span>Analytics &amp; KPIs</span>
+                    </span>
+                    <i class="bi bi-chevron-right chevron-icon"></i>
+                </button>
+                <div class="submenu-collapse">
+                    <div class="submenu-inner">
+                        <ul class="submenu-list">
+                            <li>
+                                <a class="sidebar-child-link active" data-route="Analytics / Executive Overview">
+                                    <i class="bi bi-grid-1x2"></i> Executive Overview
+                                </a>
+                            </li>
+                            <li>
+                                <a class="sidebar-child-link" data-route="Analytics / Real-Time Telemetry">
+                                    <i class="bi bi-activity"></i> Real-Time Telemetry
+                                </a>
+                            </li>
+                            <!-- Nested Sub-Parent (Level 2 -> Level 3) -->
+                            <li class="sidebar-subparent" data-subparent-id="revenue-streams">
+                                <button class="sidebar-subparent-btn" type="button">
+                                    <span><i class="bi bi-layers me-1"></i> Revenue Streams</span>
+                                    <i class="bi bi-chevron-right chevron-icon"></i>
+                                </button>
+                                <div class="submenu-collapse">
+                                    <div class="submenu-inner">
+                                        <ul class="sub-submenu-list">
+                                            <li>
+                                                <a class="sidebar-child-link" data-route="Analytics / Revenue / SaaS Subscriptions">
+                                                    SaaS Subscriptions
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="sidebar-child-link" data-route="Analytics / Revenue / Enterprise API">
+                                                    Enterprise API
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parent Category 2: Commerce & Operations -->
+            <div class="sidebar-parent" data-parent-id="commerce">
+                <button class="sidebar-parent-btn" type="button">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-bag-check text-success"></i>
+                        <span>Commerce &amp; Orders</span>
+                    </span>
+                    <i class="bi bi-chevron-right chevron-icon"></i>
+                </button>
+                <div class="submenu-collapse">
+                    <div class="submenu-inner">
+                        <ul class="submenu-list">
+                            <li>
+                                <a class="sidebar-child-link" data-route="Commerce / Order Transactions">
+                                    <i class="bi bi-receipt"></i> Order Transactions
+                                </a>
+                            </li>
+                            <li>
+                                <a class="sidebar-child-link" data-route="Commerce / Product Catalog">
+                                    <i class="bi bi-box-seam"></i> Product Catalog
+                                </a>
+                            </li>
+                            <li class="sidebar-subparent" data-subparent-id="fulfillment">
+                                <button class="sidebar-subparent-btn" type="button">
+                                    <span><i class="bi bi-truck me-1"></i> Fulfillment Hubs</span>
+                                    <i class="bi bi-chevron-right chevron-icon"></i>
+                                </button>
+                                <div class="submenu-collapse">
+                                    <div class="submenu-inner">
+                                        <ul class="sub-submenu-list">
+                                            <li>
+                                                <a class="sidebar-child-link" data-route="Commerce / Hubs / North America">
+                                                    North America
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="sidebar-child-link" data-route="Commerce / Hubs / Europe & APAC">
+                                                    Europe &amp; APAC
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parent Category 3: Customer CRM -->
+            <div class="sidebar-parent" data-parent-id="customers">
+                <button class="sidebar-parent-btn" type="button">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-people text-info"></i>
+                        <span>Customer CRM</span>
+                    </span>
+                    <i class="bi bi-chevron-right chevron-icon"></i>
+                </button>
+                <div class="submenu-collapse">
+                    <div class="submenu-inner">
+                        <ul class="submenu-list">
+                            <li>
+                                <a class="sidebar-child-link" data-route="CRM / Accounts Directory">
+                                    <i class="bi bi-person-lines-fill"></i> Accounts Directory
+                                </a>
+                            </li>
+                            <li>
+                                <a class="sidebar-child-link" data-route="CRM / Retention Cohorts">
+                                    <i class="bi bi-heart-pulse"></i> Retention Cohorts
+                                </a>
+                            </li>
+                            <li>
+                                <a class="sidebar-child-link" data-route="CRM / Support Tickets">
+                                    <i class="bi bi-life-preserver"></i> Support Tickets
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-section-title">Infrastructure &amp; Security</div>
+
+            <!-- Parent Category 4: Cloud Clusters -->
+            <div class="sidebar-parent" data-parent-id="cloud">
+                <button class="sidebar-parent-btn" type="button">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-cloud-check text-warning"></i>
+                        <span>Cloud Infrastructure</span>
+                    </span>
+                    <i class="bi bi-chevron-right chevron-icon"></i>
+                </button>
+                <div class="submenu-collapse">
+                    <div class="submenu-inner">
+                        <ul class="submenu-list">
+                            <li>
+                                <a class="sidebar-child-link" data-route="Cloud / Kubernetes Nodes">
+                                    <i class="bi bi-hdd-rack"></i> Kubernetes Nodes
+                                </a>
+                            </li>
+                            <li>
+                                <a class="sidebar-child-link" data-route="Cloud / Database Shards">
+                                    <i class="bi bi-database"></i> Database Shards
+                                </a>
+                            </li>
+                            <li class="sidebar-subparent" data-subparent-id="edge-cdn">
+                                <button class="sidebar-subparent-btn" type="button">
+                                    <span><i class="bi bi-globe2 me-1"></i> Edge Gateways</span>
+                                    <i class="bi bi-chevron-right chevron-icon"></i>
+                                </button>
+                                <div class="submenu-collapse">
+                                    <div class="submenu-inner">
+                                        <ul class="sub-submenu-list">
+                                            <li>
+                                                <a class="sidebar-child-link" data-route="Cloud / Edge / SSL Certificates">
+                                                    SSL Certificates
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="sidebar-child-link" data-route="Cloud / Edge / WAF Rules">
+                                                    WAF Rules &amp; DDoS
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parent Category 5: Governance & Settings -->
+            <div class="sidebar-parent" data-parent-id="governance">
+                <button class="sidebar-parent-btn" type="button">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-shield-lock text-danger"></i>
+                        <span>Governance &amp; IAM</span>
+                    </span>
+                    <i class="bi bi-chevron-right chevron-icon"></i>
+                </button>
+                <div class="submenu-collapse">
+                    <div class="submenu-inner">
+                        <ul class="submenu-list">
+                            <li>
+                                <a class="sidebar-child-link" data-route="Governance / Role Permissions">
+                                    <i class="bi bi-key"></i> Role Permissions
+                                </a>
+                            </li>
+                            <li>
+                                <a class="sidebar-child-link" data-route="Governance / Audit Logs">
+                                    <i class="bi bi-journal-text"></i> Audit Logs
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Always-Pinned Sidebar Footer: Linear Progress Bars + Sign Out -->
+        <div class="sidebar-footer">
+            <div class="sidebar-quota-item">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted fw-medium">API Quota</span>
+                    <span class="fw-semibold">78%</span>
+                </div>
+                <div class="linear-progress-track">
+                    <div class="linear-progress-fill" data-width="78" style="background-color: #4f46e5;"></div>
+                </div>
+            </div>
+
+            <div class="sidebar-quota-item">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted fw-medium">Storage Used</span>
+                    <span class="fw-semibold">64%</span>
+                </div>
+                <div class="linear-progress-track">
+                    <div class="linear-progress-fill" data-width="64" style="background-color: #10b981;"></div>
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-outline-danger sidebar-signout-btn" id="sidebarSignOutBtn">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Sign Out</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==========================================================================
+         Main Content Workspace + Sticky Footer
+         ========================================================================== -->
+    <div class="main-wrapper">
+        <main class="container-fluid px-3 px-lg-4 py-4">
+            <!-- Header Banner & Quick Actions -->
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+                <div>
+                    <h1 class="h4 fw-bold mb-1" id="pageHeaderTitle">Executive Overview</h1>
+                    <p class="text-muted small mb-0">Real-time operational telemetry, multi-chart analytics, and transactional records.</p>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button class="btn btn-sm btn-outline-secondary rounded-3 d-inline-flex align-items-center gap-2" id="refreshDashboardBtn">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                    <button class="btn btn-sm btn-primary rounded-3 d-inline-flex align-items-center gap-2" style="background-color: var(--primary-accent); border-color: var(--primary-accent);" id="exportCsvBtn">
+                        <i class="bi bi-download"></i> Export Report CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- ======================================================================
+                 Section 1: Animated KPI Cards (Linear + Circular Progress Indicators)
+                 ====================================================================== -->
+            <div class="row g-3 g-xl-4 mb-4">
+                <!-- KPI Card 1: Total Revenue (Circular SVG + Linear Bar) -->
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="dashboard-card kpi-card p-3 p-xl-4 h-100">
+                        <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+                            <div>
+                                <span class="text-muted small fw-medium d-block mb-1">Monthly Revenue</span>
+                                <h2 class="h3 fw-bold mb-1">
+                                    $<span class="kpi-counter" data-target="284950" data-format="comma">0</span>
+                                </h2>
+                                <span class="badge bg-success-subtle text-success-emphasis rounded-pill small">
+                                    <i class="bi bi-arrow-up-right"></i> +14.8%
+                                </span>
+                            </div>
+                            <!-- Circular SVG Progress -->
+                            <div class="circular-progress-wrap" data-percent="84" data-color="#4f46e5">
+                                <svg class="circular-progress-svg" viewBox="0 0 64 64">
+                                    <circle class="circular-bg" cx="32" cy="32" r="26"></circle>
+                                    <circle class="circular-bar" cx="32" cy="32" r="26" stroke="#4f46e5"></circle>
+                                </svg>
+                                <span class="circular-label">84%</span>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Quarterly Quota</span>
+                            <span class="fw-semibold">84% Achieved</span>
+                        </div>
+                        <div class="linear-progress-track">
+                            <div class="linear-progress-fill" data-width="84" style="background-color: #4f46e5;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI Card 2: Active Enterprise Users -->
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="dashboard-card kpi-card p-3 p-xl-4 h-100">
+                        <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+                            <div>
+                                <span class="text-muted small fw-medium d-block mb-1">Active Subscribers</span>
+                                <h2 class="h3 fw-bold mb-1">
+                                    <span class="kpi-counter" data-target="48920" data-format="comma">0</span>
+                                </h2>
+                                <span class="badge bg-success-subtle text-success-emphasis rounded-pill small">
+                                    <i class="bi bi-arrow-up-right"></i> +9.2%
+                                </span>
+                            </div>
+                            <!-- Circular SVG Progress -->
+                            <div class="circular-progress-wrap" data-percent="72" data-color="#10b981">
+                                <svg class="circular-progress-svg" viewBox="0 0 64 64">
+                                    <circle class="circular-bg" cx="32" cy="32" r="26"></circle>
+                                    <circle class="circular-bar" cx="32" cy="32" r="26" stroke="#10b981"></circle>
+                                </svg>
+                                <span class="circular-label">72%</span>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Retention Index</span>
+                            <span class="fw-semibold">72% YoY</span>
+                        </div>
+                        <div class="linear-progress-track">
+                            <div class="linear-progress-fill" data-width="72" style="background-color: #10b981;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI Card 3: Conversion Efficiency -->
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="dashboard-card kpi-card p-3 p-xl-4 h-100">
+                        <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+                            <div>
+                                <span class="text-muted small fw-medium d-block mb-1">Conversion Rate</span>
+                                <h2 class="h3 fw-bold mb-1">
+                                    <span class="kpi-counter" data-target="68.4" data-decimals="1">0</span>%
+                                </h2>
+                                <span class="badge bg-info-subtle text-info-emphasis rounded-pill small">
+                                    <i class="bi bi-arrow-up-right"></i> +4.1%
+                                </span>
+                            </div>
+                            <!-- Circular SVG Progress -->
+                            <div class="circular-progress-wrap" data-percent="68" data-color="#06b6d4">
+                                <svg class="circular-progress-svg" viewBox="0 0 64 64">
+                                    <circle class="circular-bg" cx="32" cy="32" r="26"></circle>
+                                    <circle class="circular-bar" cx="32" cy="32" r="26" stroke="#06b6d4"></circle>
+                                </svg>
+                                <span class="circular-label">68%</span>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Funnel Velocity</span>
+                            <span class="fw-semibold">68.4% Optimal</span>
+                        </div>
+                        <div class="linear-progress-track">
+                            <div class="linear-progress-fill" data-width="68" style="background-color: #06b6d4;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI Card 4: Cloud SLA Uptime & Load -->
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="dashboard-card kpi-card p-3 p-xl-4 h-100">
+                        <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+                            <div>
+                                <span class="text-muted small fw-medium d-block mb-1">Cluster Capacity</span>
+                                <h2 class="h3 fw-bold mb-1">
+                                    <span class="kpi-counter" data-target="91.5" data-decimals="1">0</span>%
+                                </h2>
+                                <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill small">
+                                    <i class="bi bi-lightning-charge"></i> High Load
+                                </span>
+                            </div>
+                            <!-- Circular SVG Progress -->
+                            <div class="circular-progress-wrap" data-percent="92" data-color="#f59e0b">
+                                <svg class="circular-progress-svg" viewBox="0 0 64 64">
+                                    <circle class="circular-bg" cx="32" cy="32" r="26"></circle>
+                                    <circle class="circular-bar" cx="32" cy="32" r="26" stroke="#f59e0b"></circle>
+                                </svg>
+                                <span class="circular-label">92%</span>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Compute Allocation</span>
+                            <span class="fw-semibold">91.5% Utilized</span>
+                        </div>
+                        <div class="linear-progress-track">
+                            <div class="linear-progress-fill" data-width="92" style="background-color: #f59e0b;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================================================
+                 Section 2: Interactive Multi-Type Charts (Bar, Pie, Line, Donut, Area)
+                 ====================================================================== -->
+            <div class="row g-3 g-xl-4 mb-4">
+                <!-- Primary Chart Card (7 Columns on XL) -->
+                <div class="col-12 col-xl-7">
+                    <div class="dashboard-card p-3 p-xl-4 h-100 d-flex flex-column">
+                        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-3">
+                            <div class="min-w-0">
+                                <h3 class="h6 fw-bold mb-0">Revenue &amp; Growth Trajectory</h3>
+                                <small class="text-muted">Switch dynamically across visualization modes</small>
+                            </div>
+                            <!-- Chart Type Switcher Pills -->
+                            <div class="overflow-x-auto">
+                                <div class="btn-group chart-type-pills flex-shrink-0" role="group" aria-label="Primary chart type selector" data-chart-target="primaryChart">
+                                    <button type="button" class="btn btn-primary active" data-type="area">Area</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-type="bar">Bar</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-type="line">Line</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-type="pie">Pie</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-type="doughnut">Donut</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-container flex-grow-1">
+                            <canvas id="primaryChartCanvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary Chart Card (5 Columns on XL) -->
+                <div class="col-12 col-xl-5">
+                    <div class="dashboard-card p-3 p-xl-4 h-100 d-flex flex-column">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <div>
+                                <h3 class="h6 fw-bold mb-0">Channel Distribution</h3>
+                                <small class="text-muted">Segment breakdown</small>
+                            </div>
+                            <!-- Dropdown Chart Type Switcher -->
+                            <div class="d-flex align-items-center gap-2">
+                                <label for="secondaryChartSelect" class="small text-muted d-none d-sm-inline">Type:</label>
+                                <select id="secondaryChartSelect" class="form-select form-select-sm rounded-3" style="width: auto;" data-chart-target="secondaryChart">
+                                    <option value="doughnut" selected>Donut Chart</option>
+                                    <option value="pie">Pie Chart</option>
+                                    <option value="bar">Bar Chart</option>
+                                    <option value="line">Line Chart</option>
+                                    <option value="area">Area Chart</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-container flex-grow-1">
+                            <canvas id="secondaryChartCanvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tertiary Chart Row (Full-Width / Split Analytical Charts with Switchers) -->
+            <div class="row g-3 g-xl-4 mb-4">
+                <div class="col-12 col-lg-6">
+                    <div class="dashboard-card p-3 p-xl-4 h-100">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <div>
+                                <h3 class="h6 fw-bold mb-0">Cluster Throughput Index</h3>
+                                <small class="text-muted">Regional compute performance</small>
+                            </div>
+                            <select id="tertiaryChartSelect" class="form-select form-select-sm rounded-3" style="width: auto;" data-chart-target="tertiaryChart">
+                                <option value="bar" selected>Bar Chart</option>
+                                <option value="line">Line Chart</option>
+                                <option value="area">Area Chart</option>
+                                <option value="pie">Pie Chart</option>
+                                <option value="doughnut">Donut Chart</option>
+                            </select>
+                        </div>
+                        <div class="chart-canvas-container" style="height: 250px;">
+                            <canvas id="tertiaryChartCanvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="dashboard-card p-3 p-xl-4 h-100">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <div>
+                                <h3 class="h6 fw-bold mb-0">Regional Sales Velocity</h3>
+                                <small class="text-muted">Quarterly comparative volume</small>
+                            </div>
+                            <select id="quaternaryChartSelect" class="form-select form-select-sm rounded-3" style="width: auto;" data-chart-target="quaternaryChart">
+                                <option value="line" selected>Line Chart</option>
+                                <option value="bar">Bar Chart</option>
+                                <option value="area">Area Chart</option>
+                                <option value="pie">Pie Chart</option>
+                                <option value="doughnut">Donut Chart</option>
+                            </select>
+                        </div>
+                        <div class="chart-canvas-container" style="height: 250px;">
+                            <canvas id="quaternaryChartCanvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================================================================
+                 Section 3: Responsive Data Table with Search, Filters, Sorting & Pagination
+                 ====================================================================== -->
+            <div class="dashboard-card p-3 p-xl-4 mb-2">
+                <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 mb-3">
+                    <div>
+                        <h3 class="h6 fw-bold mb-1">Enterprise Transactions &amp; Subscriptions</h3>
+                        <small class="text-muted">Filter, sort by any column, and navigate paginated records</small>
+                    </div>
+
+                    <!-- Filter & Search Controls -->
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <!-- Text Search -->
+                        <div class="input-group input-group-sm" style="width: 230px;">
+                            <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
+                            <input type="text" class="form-control" id="tableSearchInput" placeholder="Search client, ID, plan...">
+                        </div>
+
+                        <!-- Status Filter -->
+                        <select class="form-select form-select-sm" id="statusFilterSelect" style="width: 145px;">
+                            <option value="all" selected>All Statuses</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Processing">Processing</option>
+                            <option value="Failed">Failed</option>
+                        </select>
+
+                        <!-- Region Filter -->
+                        <select class="form-select form-select-sm" id="regionFilterSelect" style="width: 145px;">
+                            <option value="all" selected>All Regions</option>
+                            <option value="North America">North America</option>
+                            <option value="Europe">Europe</option>
+                            <option value="Asia Pacific">Asia Pacific</option>
+                            <option value="Latin America">Latin America</option>
+                        </select>
+
+                        <!-- Rows Per Page -->
+                        <select class="form-select form-select-sm" id="rowsPerPageSelect" style="width: 110px;">
+                            <option value="5" selected>5 / page</option>
+                            <option value="8">8 / page</option>
+                            <option value="12">12 / page</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Responsive Table Wrapper -->
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="transactionsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="sortable-th" data-sort-key="id">Order ID <i class="bi bi-arrow-down-up sort-icon"></i></th>
+                                <th class="sortable-th" data-sort-key="client">Client Organization <i class="bi bi-arrow-down-up sort-icon"></i></th>
+                                <th class="sortable-th" data-sort-key="plan">Tier Plan <i class="bi bi-arrow-down-up sort-icon"></i></th>
+                                <th class="sortable-th" data-sort-key="region">Region <i class="bi bi-arrow-down-up sort-icon"></i></th>
+                                <th class="sortable-th" data-sort-key="date">Date <i class="bi bi-arrow-down-up sort-icon"></i></th>
+                                <th class="sortable-th text-end" data-sort-key="amount">Amount <i class="bi bi-arrow-down-up sort-icon"></i></th>
+                                <th class="sortable-th" data-sort-key="status">Status <i class="bi bi-arrow-down-up sort-icon"></i></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Populated dynamically via Vanilla JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Table Footer: Entry Count & Full Pagination Controls -->
+                <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 pt-3 mt-2 border-top">
+                    <div class="small text-muted" id="paginationSummary">
+                        Showing 0 to 0 of 0 entries
+                    </div>
+                    <nav aria-label="Transactions pagination">
+                        <ul class="pagination pagination-sm mb-0" id="paginationControls">
+                            <!-- Populated dynamically via Vanilla JS -->
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </main>
+
+        <!-- ======================================================================
+             Sticky Footer
+             ====================================================================== -->
+        <footer class="sticky-footer d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 text-muted">
+            <div>
+                &copy; <span id="currentYear"></span> <strong>NavaTech</strong>. Built with Bootstrap 5 &amp; Vanilla JS.
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <a href="#" class="text-decoration-none text-muted">Documentation</a>
+                <a href="#" class="text-decoration-none text-muted">API Status</a>
+                <span class="badge bg-success-subtle text-success-emphasis rounded-pill">
+                    <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> All Systems Operational
+                </span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Bootstrap 5.3 JS Bundle CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.bundle.min.js" integrity="sha512-e+7khtwPXnlvjbSjbxVllU8uzgqxAQhYZ1II5AyKC8G/IGlMsYo+YaUUea4Dnfv6adjq7+dOMPXFKOPTPfHJAQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <!-- Chart.js 4.4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+    <script>
+        /**
+         * NavaTech Vanilla JS Controller
+         * Strictly zero external JS frameworks or jQuery.
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set dynamic footer year
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+            /* ======================================================================
+               1. PERSISTENT LIGHT / DARK THEME TOGGLE (localStorage)
+               ====================================================================== */
+            const THEME_STORAGE_KEY = 'NavaTech_admin_theme';
+            const htmlElement = document.documentElement;
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            const themeIcon = document.getElementById('themeIcon');
+            let chartsReady = false;
+
+            function applyTheme(theme) {
+                htmlElement.setAttribute('data-bs-theme', theme);
+                if (theme === 'dark') {
+                    themeIcon.className = 'bi bi-sun-fill fs-6 text-warning';
+                } else {
+                    themeIcon.className = 'bi bi-moon-stars-fill fs-6';
+                }
+                if (chartsReady) {
+                    updateAllChartsTheme();
+                }
+            }
+
+            // Initialize theme from localStorage or OS preference
+            const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const initialTheme = savedTheme || (prefersDark ? 'dark' : 'light');
+            applyTheme(initialTheme);
+
+            themeToggleBtn.addEventListener('click', () => {
+                const currentTheme = htmlElement.getAttribute('data-bs-theme');
+                const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+                applyTheme(nextTheme);
+            });
+
+            // Synced Desktop + Mobile Top Navbar Workspace Dropdown Selection
+            const workspaceLabels = document.querySelectorAll('.navbar-workspace-label');
+            const workspaceOptions = document.querySelectorAll('.navbar-workspace-option');
+            workspaceOptions.forEach((option) => {
+                option.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const selectedWorkspace = option.getAttribute('data-workspace');
+                    workspaceOptions.forEach((item) => {
+                        item.classList.toggle('active', item.getAttribute('data-workspace') === selectedWorkspace);
+                    });
+                    if (selectedWorkspace) {
+                        workspaceLabels.forEach((label) => {
+                            label.textContent = selectedWorkspace;
+                        });
+                    }
+                });
+            });
+
+            /* ======================================================================
+               2. LEFT SIDEBAR ACCORDION (Hover Expand + Single-Parent Active Lock)
+               ====================================================================== */
+            const sidebar = document.getElementById('leftSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const mobileToggle = document.getElementById('mobileSidebarToggle');
+            const closeMobileBtn = document.getElementById('closeMobileSidebar');
+            const parentCategories = document.querySelectorAll('.sidebar-parent');
+            const subParents = document.querySelectorAll('.sidebar-subparent');
+            const childLinks = document.querySelectorAll('.sidebar-child-link');
+
+            // Mobile Drawer Open/Close
+            function openMobileSidebar() {
+                sidebar.classList.add('show');
+                backdrop.classList.add('show');
+            }
+            function closeMobileSidebar() {
+                sidebar.classList.remove('show');
+                backdrop.classList.remove('show');
+            }
+
+            mobileToggle.addEventListener('click', openMobileSidebar);
+            closeMobileBtn.addEventListener('click', closeMobileSidebar);
+            backdrop.addEventListener('click', closeMobileSidebar);
+
+            // Hover-to-Expand Parent Categories on Desktop
+            let hoverTimer = null;
+            parentCategories.forEach((parent) => {
+                parent.addEventListener('mouseenter', () => {
+                    if (window.innerWidth >= 992) {
+                        clearTimeout(hoverTimer);
+                        parent.classList.add('expanded');
+                    }
+                });
+
+                parent.addEventListener('mouseleave', () => {
+                    if (window.innerWidth >= 992) {
+                        // Keep expanded ONLY if this parent holds the currently active child
+                        if (!parent.classList.contains('has-active-child')) {
+                            hoverTimer = setTimeout(() => {
+                                parent.classList.remove('expanded');
+                            }, 160);
+                        }
+                    }
+                });
+
+                // Also allow click toggling on parent button (especially useful for touch/mobile)
+                const parentBtn = parent.querySelector('.sidebar-parent-btn');
+                parentBtn.addEventListener('click', () => {
+                    const isExpanded = parent.classList.contains('expanded');
+                    parent.classList.toggle('expanded', !isExpanded);
+                });
+            });
+
+            // Level-2 Sub-Parent Toggle
+            subParents.forEach((subParent) => {
+                const subBtn = subParent.querySelector('.sidebar-subparent-btn');
+                subBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    subParent.classList.toggle('expanded');
+                });
+            });
+
+            // Child Item Click: Collapse ALL other parent categories, keep ONLY current parent expanded & mark child active
+            childLinks.forEach((link) => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+
+                    // 1. Remove active class from all child links
+                    childLinks.forEach((item) => item.classList.remove('active'));
+
+                    // 2. Mark clicked child as active
+                    link.classList.add('active');
+
+                    // 3. Identify owning top-level parent category
+                    const owningParent = link.closest('.sidebar-parent');
+
+                    // 4. Collapse all other parent categories & clear their active-parent flag
+                    parentCategories.forEach((parent) => {
+                        if (parent === owningParent) {
+                            parent.classList.add('expanded', 'has-active-child');
+                        } else {
+                            parent.classList.remove('expanded', 'has-active-child');
+                            // Also collapse nested sub-parents inside non-active parents
+                            parent.querySelectorAll('.sidebar-subparent').forEach((sp) => sp.classList.remove('expanded'));
+                        }
+                    });
+
+                    // Ensure any nested sub-parent containing the clicked link stays expanded
+                    const owningSubParent = link.closest('.sidebar-subparent');
+                    if (owningSubParent) {
+                        owningSubParent.classList.add('expanded');
+                    }
+
+                    // 5. Update Header & Active Route Badge
+                    const routeText = link.getAttribute('data-route') || link.textContent.trim();
+                    document.getElementById('activeRouteText').textContent = routeText;
+                    const shortTitle = routeText.split('/').pop().trim();
+                    document.getElementById('pageHeaderTitle').textContent = shortTitle;
+
+                    // Close mobile sidebar if on small screen
+                    if (window.innerWidth < 992) {
+                        closeMobileSidebar();
+                    }
+                });
+            });
+
+            // Sidebar Sign Out Action
+            document.getElementById('sidebarSignOutBtn').addEventListener('click', () => {
+                window.location.href = '#sign-out';
+            });
+
+            /* ======================================================================
+               3. ANIMATED KPI COUNTERS, LINEAR BARS & CIRCULAR SVG INDICATORS
+               ====================================================================== */
+            function initKpiAnimations() {
+                // Animate numeric counters
+                document.querySelectorAll('.kpi-counter').forEach((counter) => {
+                    const target = parseFloat(counter.getAttribute('data-target'));
+                    const decimals = parseInt(counter.getAttribute('data-decimals') || '0', 10);
+                    const format = counter.getAttribute('data-format');
+                    const duration = 1200;
+                    const startTime = performance.now();
+
+                    function step(now) {
+                        const elapsed = now - startTime;
+                        const progress = Math.min(elapsed / duration, 1);
+                        // Ease-out cubic
+                        const eased = 1 - Math.pow(1 - progress, 3);
+                        const currentVal = target * eased;
+
+                        let formatted = currentVal.toFixed(decimals);
+                        if (format === 'comma') {
+                            formatted = Math.round(currentVal).toLocaleString('en-US');
+                        }
+                        counter.textContent = formatted;
+
+                        if (progress < 1) {
+                            requestAnimationFrame(step);
+                        }
+                    }
+                    requestAnimationFrame(step);
+                });
+
+                // Animate Linear Progress Bars (KPI cards + Sidebar pinned footer)
+                document.querySelectorAll('.linear-progress-fill').forEach((bar) => {
+                    const width = bar.getAttribute('data-width');
+                    bar.style.width = '0%';
+                    requestAnimationFrame(() => {
+                        setTimeout(() => {
+                            bar.style.width = `${width}%`;
+                        }, 50);
+                    });
+                });
+
+                // Animate Circular SVG Progress Indicators
+                const radius = 26;
+                const circumference = 2 * Math.PI * radius;
+
+                document.querySelectorAll('.circular-progress-wrap').forEach((wrap) => {
+                    const percent = parseFloat(wrap.getAttribute('data-percent'));
+                    const circle = wrap.querySelector('.circular-bar');
+                    circle.style.strokeDasharray = `${circumference} ${circumference}`;
+                    circle.style.strokeDashoffset = circumference;
+
+                    const offset = circumference - (percent / 100) * circumference;
+                    requestAnimationFrame(() => {
+                        setTimeout(() => {
+                            circle.style.strokeDashoffset = offset;
+                        }, 50);
+                    });
+                });
+            }
+
+            initKpiAnimations();
+
+            // Refresh Dashboard Action
+            document.getElementById('refreshDashboardBtn').addEventListener('click', () => {
+                window.location.reload();
+            });
+
+            /* ======================================================================
+               4. MULTI-TYPE INTERACTIVE CHARTS (Bar, Pie, Line, Donut, Area)
+               ====================================================================== */
+            const chartInstances = {};
+
+            // Shared Palette
+            const palette = {
+                indigo: '#4f46e5',
+                emerald: '#10b981',
+                cyan: '#06b6d4',
+                amber: '#f59e0b',
+                rose: '#f43f5e',
+                violet: '#8b5cf6'
+            };
+
+            const colorArray = [
+                palette.indigo,
+                palette.emerald,
+                palette.cyan,
+                palette.amber,
+                palette.rose,
+                palette.violet
+            ];
+
+            // Dataset Blueprints for each of the 4 charts
+            const chartBlueprints = {
+                primaryChart: {
+                    canvasId: 'primaryChartCanvas',
+                    currentType: 'area',
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+                    values: [42, 55, 49, 68, 74, 82, 91, 108],
+                    secondaryValues: [30, 38, 41, 50, 56, 61, 70, 81],
+                    seriesLabel: 'Gross Revenue ($K)',
+                    secondaryLabel: 'Net Profit ($K)'
+                },
+                secondaryChart: {
+                    canvasId: 'secondaryChartCanvas',
+                    currentType: 'doughnut',
+                    labels: ['Direct Enterprise', 'Cloud Marketplace', 'Partner Referral', 'Self-Serve Web', 'API Metering'],
+                    values: [38, 24, 17, 13, 8],
+                    secondaryValues: [32, 20, 19, 16, 13],
+                    seriesLabel: 'Revenue Share (%)',
+                    secondaryLabel: 'Prior Quarter (%)'
+                },
+                tertiaryChart: {
+                    canvasId: 'tertiaryChartCanvas',
+                    currentType: 'bar',
+                    labels: ['US-East', 'US-West', 'EU-Central', 'AP-South', 'SA-East', 'CA-Central'],
+                    values: [88, 76, 92, 64, 58, 81],
+                    secondaryValues: [74, 69, 85, 59, 51, 77],
+                    seriesLabel: 'Throughput Score',
+                    secondaryLabel: 'Baseline Target'
+                },
+                quaternaryChart: {
+                    canvasId: 'quaternaryChartCanvas',
+                    currentType: 'line',
+                    labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+                    values: [145, 178, 210, 264],
+                    secondaryValues: [120, 152, 184, 229],
+                    seriesLabel: '2026 Actual ($K)',
+                    secondaryLabel: '2025 Actual ($K)'
+                }
+            };
+
+            function getThemeChartColors() {
+                const isDark = htmlElement.getAttribute('data-bs-theme') === 'dark';
+                return {
+                    textColor: isDark ? '#cbd5e1' : '#475569',
+                    gridColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+                    borderColor: isDark ? '#161e2e' : '#ffffff'
+                };
+            }
+
+            /**
+             * Builds a valid Chart.js configuration for any of the 5 supported types:
+             * 'bar', 'pie', 'line', 'doughnut', 'area'
+             */
+            function buildChartConfig(blueprint, requestedType) {
+                const themeColors = getThemeChartColors();
+                const isArea = requestedType === 'area';
+                const chartJsType = isArea ? 'line' : requestedType;
+                const isCircular = requestedType === 'pie' || requestedType === 'doughnut';
+
+                let datasets = [];
+
+                if (isCircular) {
+                    datasets = [
+                        {
+                            label: blueprint.seriesLabel,
+                            data: blueprint.values,
+                            backgroundColor: colorArray,
+                            borderColor: themeColors.borderColor,
+                            borderWidth: 2,
+                            hoverOffset: 6
+                        }
+                    ];
+                } else {
+                    // Bar, Line, or Area
+                    datasets = [
+                        {
+                            label: blueprint.seriesLabel,
+                            data: blueprint.values,
+                            backgroundColor: isArea ? 'rgba(79, 70, 229, 0.22)' : 'rgba(79, 70, 229, 0.85)',
+                            borderColor: palette.indigo,
+                            borderWidth: 2.5,
+                            fill: isArea,
+                            tension: 0.38,
+                            borderRadius: requestedType === 'bar' ? 6 : 0
+                        },
+                        {
+                            label: blueprint.secondaryLabel,
+                            data: blueprint.secondaryValues,
+                            backgroundColor: isArea ? 'rgba(16, 185, 129, 0.18)' : 'rgba(16, 185, 129, 0.8)',
+                            borderColor: palette.emerald,
+                            borderWidth: 2.5,
+                            fill: isArea,
+                            tension: 0.38,
+                            borderRadius: requestedType === 'bar' ? 6 : 0
+                        }
+                    ];
+                }
+
+                return {
+                    type: chartJsType,
+                    data: {
+                        labels: blueprint.labels,
+                        datasets: datasets
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: {
+                            duration: 550
+                        },
+                        plugins: {
+                            legend: {
+                                position: isCircular ? 'bottom' : 'top',
+                                labels: {
+                                    color: themeColors.textColor,
+                                    usePointStyle: true,
+                                    padding: 16,
+                                    font: { family: 'Inter', size: 12 }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                                padding: 10,
+                                cornerRadius: 8
+                            }
+                        },
+                        scales: isCircular ? {} : {
+                            x: {
+                                ticks: { color: themeColors.textColor, font: { family: 'Inter', size: 11 } },
+                                grid: { color: themeColors.gridColor }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                ticks: { color: themeColors.textColor, font: { family: 'Inter', size: 11 } },
+                                grid: { color: themeColors.gridColor }
+                            }
+                        }
+                    }
+                };
+            }
+
+            function renderChart(chartKey, newType) {
+                const blueprint = chartBlueprints[chartKey];
+                if (!blueprint) return;
+
+                if (newType) {
+                    blueprint.currentType = newType;
+                }
+
+                const canvas = document.getElementById(blueprint.canvasId);
+                if (!canvas) return;
+
+                if (chartInstances[chartKey]) {
+                    chartInstances[chartKey].destroy();
+                }
+
+                const config = buildChartConfig(blueprint, blueprint.currentType);
+                chartInstances[chartKey] = new Chart(canvas.getContext('2d'), config);
+            }
+
+            function updateAllChartsTheme() {
+                Object.keys(chartBlueprints).forEach((key) => {
+                    renderChart(key, chartBlueprints[key].currentType);
+                });
+            }
+
+            // Mark charts ready and initialize all 4 charts
+            chartsReady = true;
+            updateAllChartsTheme();
+
+            // Pill Button Group Switcher (Primary Chart)
+            document.querySelectorAll('.chart-type-pills').forEach((group) => {
+                const targetKey = group.getAttribute('data-chart-target');
+                const buttons = group.querySelectorAll('button');
+
+                buttons.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        buttons.forEach((b) => {
+                            b.classList.remove('btn-primary', 'active');
+                            b.classList.add('btn-outline-secondary');
+                        });
+                        btn.classList.remove('btn-outline-secondary');
+                        btn.classList.add('btn-primary', 'active');
+
+                        const selectedType = btn.getAttribute('data-type');
+                        renderChart(targetKey, selectedType);
+                    });
+                });
+            });
+
+            // Dropdown Select Switchers (Secondary, Tertiary, Quaternary Charts)
+            document.querySelectorAll('select[data-chart-target]').forEach((select) => {
+                select.addEventListener('change', (e) => {
+                    const targetKey = e.target.getAttribute('data-chart-target');
+                    renderChart(targetKey, e.target.value);
+                });
+            });
+
+            /* ======================================================================
+               5. RESPONSIVE DATA TABLE (Search, Multi-Filter, Sorting & Pagination)
+               ====================================================================== */
+            const transactionsData = [
+                { id: 'ORD-9401', client: 'Aether Dynamics Inc.', plan: 'Enterprise Max', region: 'North America', date: '2026-12-11', amount: 14800, status: 'Completed' },
+                { id: 'ORD-9402', client: 'Nordic FinTech AB', plan: 'Business Pro', region: 'Europe', date: '2026-12-10', amount: 6450, status: 'Completed' },
+                { id: 'ORD-9403', client: 'Sakura Robotics Co.', plan: 'Enterprise Max', region: 'Asia Pacific', date: '2026-12-10', amount: 19200, status: 'Processing' },
+                { id: 'ORD-9404', client: 'Solstice Logistics', plan: 'Scale Team', region: 'Latin America', date: '2026-12-09', amount: 3200, status: 'Pending' },
+                { id: 'ORD-9405', client: 'Vanguard BioLabs', plan: 'Enterprise Max', region: 'North America', date: '2026-12-08', amount: 22500, status: 'Completed' },
+                { id: 'ORD-9406', client: 'Alpine Cloud GmbH', plan: 'Business Pro', region: 'Europe', date: '2026-12-08', amount: 5900, status: 'Failed' },
+                { id: 'ORD-9407', client: 'Pacific Rim Media', plan: 'Scale Team', region: 'Asia Pacific', date: '2026-12-07', amount: 4100, status: 'Completed' },
+                { id: 'ORD-9408', client: 'Andes Energy Group', plan: 'Business Pro', region: 'Latin America', date: '2026-12-06', amount: 7300, status: 'Processing' },
+                { id: 'ORD-9409', client: 'Quantum Grid Corp', plan: 'Enterprise Max', region: 'North America', date: '2026-12-05', amount: 16400, status: 'Completed' },
+                { id: 'ORD-9410', client: 'Thames Estuary Retail', plan: 'Scale Team', region: 'Europe', date: '2026-12-04', amount: 2850, status: 'Completed' },
+                { id: 'ORD-9411', client: 'Kestrel Aerospace', plan: 'Enterprise Max', region: 'North America', date: '2026-12-03', amount: 28900, status: 'Pending' },
+                { id: 'ORD-9412', client: 'Meridian Health Sys', plan: 'Business Pro', region: 'Asia Pacific', date: '2026-12-02', amount: 8150, status: 'Completed' },
+                { id: 'ORD-9413', client: 'Boreal Timber Tech', plan: 'Scale Team', region: 'North America', date: '2026-12-01', amount: 3600, status: 'Completed' },
+                { id: 'ORD-9414', client: 'Iberia Solar Ventures', plan: 'Business Pro', region: 'Europe', date: '2026-11-30', amount: 6750, status: 'Failed' },
+                { id: 'ORD-9415', client: 'Southern Cross AI', plan: 'Enterprise Max', region: 'Asia Pacific', date: '2026-11-29', amount: 15300, status: 'Completed' }
+            ];
+
+            // Table State
+            const tableState = {
+                searchQuery: '',
+                statusFilter: 'all',
+                regionFilter: 'all',
+                sortKey: 'id',
+                sortDir: 'asc',
+                currentPage: 1,
+                rowsPerPage: 5
+            };
+
+            const tableBody = document.getElementById('tableBody');
+            const paginationSummary = document.getElementById('paginationSummary');
+            const paginationControls = document.getElementById('paginationControls');
+            const searchInput = document.getElementById('tableSearchInput');
+            const statusSelect = document.getElementById('statusFilterSelect');
+            const regionSelect = document.getElementById('regionFilterSelect');
+            const rowsPerPageSelect = document.getElementById('rowsPerPageSelect');
+            const topQuickSearches = document.querySelectorAll('.top-quick-search');
+
+            function getStatusBadge(status) {
+                const map = {
+                    'Completed': 'bg-success-subtle text-success-emphasis',
+                    'Processing': 'bg-info-subtle text-info-emphasis',
+                    'Pending': 'bg-warning-subtle text-warning-emphasis',
+                    'Failed': 'bg-danger-subtle text-danger-emphasis'
+                };
+                const cls = map[status] || 'bg-secondary-subtle text-secondary-emphasis';
+                return `<span class="badge ${cls} rounded-pill px-2.5 py-1">${status}</span>`;
+            }
+
+            function getFilteredAndSortedData() {
+                const query = tableState.searchQuery.toLowerCase().trim();
+
+                const filtered = transactionsData.filter((row) => {
+                    const matchesSearch = !query ||
+                        row.id.toLowerCase().includes(query) ||
+                        row.client.toLowerCase().includes(query) ||
+                        row.plan.toLowerCase().includes(query) ||
+                        row.region.toLowerCase().includes(query);
+
+                    const matchesStatus = tableState.statusFilter === 'all' || row.status === tableState.statusFilter;
+                    const matchesRegion = tableState.regionFilter === 'all' || row.region === tableState.regionFilter;
+
+                    return matchesSearch && matchesStatus && matchesRegion;
+                });
+
+                filtered.sort((a, b) => {
+                    let valA = a[tableState.sortKey];
+                    let valB = b[tableState.sortKey];
+
+                    if (typeof valA === 'string') valA = valA.toLowerCase();
+                    if (typeof valB === 'string') valB = valB.toLowerCase();
+
+                    if (valA < valB) return tableState.sortDir === 'asc' ? -1 : 1;
+                    if (valA > valB) return tableState.sortDir === 'asc' ? 1 : -1;
+                    return 0;
+                });
+
+                return filtered;
+            }
+
+            function renderTable() {
+                const processedData = getFilteredAndSortedData();
+                const totalRows = processedData.length;
+                const totalPages = Math.max(1, Math.ceil(totalRows / tableState.rowsPerPage));
+
+                if (tableState.currentPage > totalPages) {
+                    tableState.currentPage = totalPages;
+                }
+
+                const startIdx = (tableState.currentPage - 1) * tableState.rowsPerPage;
+                const endIdx = Math.min(startIdx + tableState.rowsPerPage, totalRows);
+                const pageSlice = processedData.slice(startIdx, endIdx);
+
+                // Render Rows
+                if (pageSlice.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                                No matching records found. Try adjusting your filters.
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    tableBody.innerHTML = pageSlice.map((row) => `
+                        <tr>
+                            <td class="fw-semibold text-primary">${row.id}</td>
+                            <td class="fw-medium">${row.client}</td>
+                            <td><span class="badge border text-body fw-normal">${row.plan}</span></td>
+                            <td class="text-muted small">${row.region}</td>
+                            <td class="text-muted small">${row.date}</td>
+                            <td class="text-end fw-semibold">$${row.amount.toLocaleString('en-US')}</td>
+                            <td>${getStatusBadge(row.status)}</td>
+                        </tr>
+                    `).join('');
+                }
+
+                // Update Summary Text
+                if (totalRows === 0) {
+                    paginationSummary.textContent = 'Showing 0 to 0 of 0 entries';
+                } else {
+                    paginationSummary.textContent = `Showing ${startIdx + 1} to ${endIdx} of ${totalRows} entries`;
+                }
+
+                // Render Pagination Buttons
+                renderPagination(totalPages);
+            }
+
+            function renderPagination(totalPages) {
+                let html = '';
+
+                // Previous Button
+                html += `
+                    <li class="page-item ${tableState.currentPage === 1 ? 'disabled' : ''}">
+                        <button class="page-link" data-page="${tableState.currentPage - 1}" aria-label="Previous">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                    </li>
+                `;
+
+                // Page Number Buttons
+                for (let p = 1; p <= totalPages; p++) {
+                    html += `
+                        <li class="page-item ${p === tableState.currentPage ? 'active' : ''}">
+                            <button class="page-link" data-page="${p}">${p}</button>
+                        </li>
+                    `;
+                }
+
+                // Next Button
+                html += `
+                    <li class="page-item ${tableState.currentPage === totalPages ? 'disabled' : ''}">
+                        <button class="page-link" data-page="${tableState.currentPage + 1}" aria-label="Next">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </li>
+                `;
+
+                paginationControls.innerHTML = html;
+
+                // Attach click listeners
+                paginationControls.querySelectorAll('button.page-link').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const targetPage = parseInt(btn.getAttribute('data-page'), 10);
+                        if (targetPage >= 1 && targetPage <= totalPages && targetPage !== tableState.currentPage) {
+                            tableState.currentPage = targetPage;
+                            renderTable();
+                        }
+                    });
+                });
+            }
+
+            // Column Sorting Event Listeners
+            document.querySelectorAll('.sortable-th').forEach((th) => {
+                th.addEventListener('click', () => {
+                    const key = th.getAttribute('data-sort-key');
+
+                    if (tableState.sortKey === key) {
+                        tableState.sortDir = tableState.sortDir === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        tableState.sortKey = key;
+                        tableState.sortDir = 'asc';
+                    }
+
+                    // Update header visual indicators
+                    document.querySelectorAll('.sortable-th').forEach((header) => {
+                        header.classList.remove('sort-asc', 'sort-desc');
+                        const icon = header.querySelector('.sort-icon');
+                        if (icon) icon.className = 'bi bi-arrow-down-up sort-icon';
+                    });
+
+                    th.classList.add(tableState.sortDir === 'asc' ? 'sort-asc' : 'sort-desc');
+                    const activeIcon = th.querySelector('.sort-icon');
+                    if (activeIcon) {
+                        activeIcon.className = tableState.sortDir === 'asc'
+                            ? 'bi bi-sort-up sort-icon'
+                            : 'bi bi-sort-down sort-icon';
+                    }
+
+                    tableState.currentPage = 1;
+                    renderTable();
+                });
+            });
+
+            // Filter & Search Listeners (Synced across Desktop Top Search, Mobile Top Search, and Table Search)
+            function syncSearchInputs(value, sourceInput) {
+                if (searchInput !== sourceInput) searchInput.value = value;
+                topQuickSearches.forEach((input) => {
+                    if (input !== sourceInput) input.value = value;
+                });
+                tableState.searchQuery = value;
+                tableState.currentPage = 1;
+                renderTable();
+            }
+
+            searchInput.addEventListener('input', (e) => {
+                syncSearchInputs(e.target.value, e.target);
+            });
+
+            topQuickSearches.forEach((input) => {
+                input.addEventListener('input', (e) => {
+                    syncSearchInputs(e.target.value, e.target);
+                });
+            });
+
+            statusSelect.addEventListener('change', (e) => {
+                tableState.statusFilter = e.target.value;
+                tableState.currentPage = 1;
+                renderTable();
+            });
+
+            regionSelect.addEventListener('change', (e) => {
+                tableState.regionFilter = e.target.value;
+                tableState.currentPage = 1;
+                renderTable();
+            });
+
+            rowsPerPageSelect.addEventListener('change', (e) => {
+                tableState.rowsPerPage = parseInt(e.target.value, 10);
+                tableState.currentPage = 1;
+                renderTable();
+            });
+
+            // Export Filtered Table Data as CSV
+            document.getElementById('exportCsvBtn').addEventListener('click', () => {
+                const rows = getFilteredAndSortedData();
+                const headers = ['Order ID', 'Client Organization', 'Tier Plan', 'Region', 'Date', 'Amount ($)', 'Status'];
+                const csvContent = [
+                    headers.join(','),
+                    ...rows.map((r) => `"${r.id}","${r.client}","${r.plan}","${r.region}","${r.date}",${r.amount},"${r.status}"`)
+                ].join('\n');
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', 'NavaTech_transactions_report.csv');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            });
+
+            // Initial Table Render
+            renderTable();
+        });
+    </script>
+</body>
+</html>
